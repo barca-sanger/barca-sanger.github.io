@@ -754,6 +754,26 @@ const SANGER = [
     linjer: [
       ["Barça hooligan!", "Barça-hooligan!"],
     ] },
+  { tittel: "Boti, boti, boti", sprak: "ca", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/jump-5/", lyd: true },
+    linjer: [
+      ["Boti, boti, boti,", "Hopp, hopp, hopp,"],
+      ["madridista qui no boti!", "den som ikke hopper, er madridista!"],
+    ] },
+  { tittel: "A por ellos", sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/we-support-you/", lyd: true },
+    linjer: [
+      ["A por ellos,", "Gå på dem,"],
+      ["oeee,", "oeee,"],
+      ["a por ellos,", "gå på dem,"],
+      ["oeee,", "oeee,"],
+      ["a por ellos,", "gå på dem,"],
+      ["oeee, oeee", "oeee, oeee"],
+    ] },
+  { tittel: "Inter, vaffanculo", sprak: "it", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/inter/", lyd: true },
+    linjer: [
+      ["Inter,", "Inter,"],
+      ["Inter,", "Inter,"],
+      ["vaffanculo!", "dra til helvete!"],
+    ] },
 ];
 
 /* ---------- visning ---------- */
@@ -762,7 +782,7 @@ const sek = t => String(t || "0").split(":").reduce((a, b) => a * 60 + (+b || 0)
 const url = v => v.url
   ? v.url + (sek(v.start) ? (v.url.includes("?") ? "&" : "?") + "start=" + sek(v.start) : "")
   : "https://youtu.be/" + encodeURIComponent(v.id) + (sek(v.start) ? "?t=" + sek(v.start) : "");
-const SPRAK = { ca: "Katalansk", es: "Spansk", en: "Engelsk", "es ca": "Spansk og katalansk" };
+const SPRAK = { ca: "Katalansk", es: "Spansk", en: "Engelsk", "es ca": "Spansk og katalansk", it: "Italiensk" };
 const state = { lang: "alle", tekst: false, video: false, q: "" };
 
 const stripes = document.getElementById("stripes");
