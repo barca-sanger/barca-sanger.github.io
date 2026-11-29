@@ -33,6 +33,11 @@ h1{font:800 clamp(44px,11vw,72px)/1 "Barlow Condensed",sans-serif;margin:0 0 14p
 .search{width:100%;font:inherit;font-size:17px;padding:12px 14px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink)}
 .search:focus{outline:3px solid var(--gold);border-color:var(--blue)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+@media(max-width:600px){.chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1*max(4vw,16px));padding-inline:max(4vw,16px)}.chips::-webkit-scrollbar{display:none}.chip{flex:none}}
+.tochead{font:800 22px/1.1 "Barlow Condensed",sans-serif;margin:22px 0 4px;color:var(--blue)}
+:root[data-theme=dark] .tochead{color:#7fb2ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tochead{color:#7fb2ff}}
+.kats{font-size:14px;color:var(--muted)}
 .chip{font:600 15px "Source Sans 3",sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .chip[aria-pressed=true]{background:var(--garnet);border-color:var(--garnet);color:#fff}
 .chip:focus-visible{outline:3px solid var(--gold)}
@@ -84,24 +89,24 @@ footer{color:var(--muted);font-size:15px;padding:30px 0 50px}
 
 <div class="tools"><div class="wrap">
 <input id="q" class="search" type="search" placeholder="Søk etter sang eller ord …" aria-label="Søk i sangboka">
-<div class="chips" role="group" aria-label="Filter">
-<button class="chip" data-f="lang" data-v="alle" aria-pressed="true">Alle</button>
+<div class="chips" role="group" aria-label="Kategori" id="katchips"></div>
+<div class="chips" role="group" aria-label="Språk og video">
+<button class="chip" data-f="lang" data-v="alle" aria-pressed="true">Alle språk</button>
 <button class="chip" data-f="lang" data-v="ca" aria-pressed="false">Katalansk</button>
 <button class="chip" data-f="lang" data-v="es" aria-pressed="false">Spansk</button>
 <span class="sep" aria-hidden="true"></span>
-<button class="chip" data-f="tekst" data-v="ja" aria-pressed="false">Har tekst</button>
 <button class="chip" data-f="video" data-v="nei" aria-pressed="false">Mangler video</button>
 </div>
 </div></div>
 
 <main class="wrap">
 <h2 id="innhold">Innhold</h2>
-<ol class="toc" id="toc"></ol>
+<div id="toc"></div>
 <p class="count" id="count"></p>
 <h2>Sangene</h2>
 <div id="songs"></div>
 </main>
-<footer class="wrap">Laget av og for norske culés. Språket på sanger merket med spørsmålstegn er ikke bekreftet ennå.</footer>
+<footer class="wrap">Laget av og for norske culés.</footer>
 
 <script>
 {
@@ -119,7 +124,7 @@ const V = "zeUOdHWzUn0";
 const VIS_ORD = false; /* sett til true for å vise ordforklaringer */
 const PALAU = "Synges mest i Palau Blaugrana, hallen der Barças basket- og håndballag spiller.";
 const SANGER = [
-  { tittel: "Un dia de partit", sprak: "ca", bekreftet: true, video: { id: V, start: "0:00" },
+  { tittel: "Un dia de partit", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "0:00" },
     linjer: [
       ["Un dia de partit", "En kampdag"],
       ["al Gol Nord vaig anar", "gikk jeg til Gol Nord"],
@@ -134,7 +139,7 @@ const SANGER = [
       ["Alé, alé, alé (x4)", "Alé, alé, alé (x4)"],
     ],
     ord: [["Gol Nord", "Den nordre kortsidetribunen på Camp Nou."]] },
-  { tittel: "Barça, mi fiel amigo", sprak: "es", bekreftet: true, video: { id: V, start: "0:46" },
+  { tittel: "Barça, mi fiel amigo", kat: ["heia"], sprak: "es", bekreftet: true, video: { id: V, start: "0:46" },
     linjer: [
       ["Barça, mi fiel amigo,", "Barça, min trofaste venn,"],
       ["este año volveré a estar contigo.", "i år skal jeg være med deg igjen."],
@@ -147,7 +152,7 @@ const SANGER = [
       ["y cada día te quiero más.", "og for hver dag elsker jeg deg mer."],
     ],
     ord: [["Hinchada", "Supporterskaren. Ordet brukes mest i Argentina og Latin-Amerika, men er vanlig i fansanger."]] },
-  { tittel: "Barça mai caminaràs sol", sprak: "es ca", bekreftet: true, video: { id: V, start: "1:22" },
+  { tittel: "Barça mai caminaràs sol", kat: ["heia"], sprak: "es ca", bekreftet: true, video: { id: V, start: "1:22" },
     linjer: [
       ["Cada partido te vengo a animar,", "Hver kamp kommer jeg for å heie på deg,"],
       ["lo nuestro es una enfermedad", "det vi har, er en sykdom"],
@@ -160,7 +165,7 @@ const SANGER = [
       ["Barça mai caminaràs sol", "Barça, du skal aldri gå alene"],
     ],
     ord: [["Språk", "Første halvdel er på spansk, andre halvdel på katalansk."], ["Mai caminaràs sol", "Et nikk til «You'll Never Walk Alone»."]] },
-  { tittel: "Orgull de Barcelona", sprak: "ca", bekreftet: true, video: { id: V, start: "1:59" },
+  { tittel: "Orgull de Barcelona", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "1:59" },
     linjer: [
       ["Jo soc culer", "Jeg er culer"],
       ["Blau i grana és el meu cor", "Blått og granatrødt er hjertet mitt"],
@@ -170,7 +175,7 @@ const SANGER = [
       ["Oh oh oh oh! (x4)", "Oh oh oh oh! (x4)"],
     ],
     ord: [["Culer / culé", "Barça-supporter. «Culer» er katalansk, «culé» er spansk. Ordet kommer av «cul» (rumpe): på den gamle stadion satt tilskuerne på muren med rumpa ut mot gata."]] },
-  { tittel: "Perico, dime lo que se siente", sprak: "es", bekreftet: true, video: { id: V, start: "2:26" },
+  { tittel: "Perico, dime lo que se siente", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: V, start: "2:26" },
     linjer: [
       ["Perico dime lo que se siente", "Perico, si meg hvordan det føles"],
       ["Tener tu casa en Cornellà", "å ha hjemmet ditt i Cornellà"],
@@ -192,7 +197,7 @@ const SANGER = [
       ["La montaña", "Montjuïc, åsen i Barcelona der Espanyol spilte etter at Sarrià ble revet."],
       ["Bajaste de división", "Hentyder til at Espanyol rykket ned og deretter vant andredivisjonen. «Mester» er altså ment ironisk."],
     ] },
-  { tittel: "Jo soc supporter", sprak: "ca", bekreftet: true, video: { id: V, start: "2:59" },
+  { tittel: "Jo soc supporter", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "2:59" },
     linjer: [
       ["Jo soc supporter", "Jeg er supporter"],
       ["T'animo a Gol Nord", "jeg heier på deg fra Gol Nord"],
@@ -207,7 +212,7 @@ const SANGER = [
       ["Oh, oh, oh (x3)", "Oh, oh, oh (x3)"],
     ],
     ord: [["Gol Nord", "Den nordre kortsidetribunen på Camp Nou."]] },
-  { tittel: "1899", sprak: "ca", bekreftet: true, video: { id: V, start: "3:38" },
+  { tittel: "1899", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "3:38" },
     linjer: [
       ["1899 (mil vuit-cents noranta-nou)", "1899 (attenhundreognittini)"],
       ["Neix el club que porto al cor", "blir klubben jeg bærer i hjertet født"],
@@ -218,12 +223,12 @@ const SANGER = [
       ["Futbol Club Barcelona", "Futbol Club Barcelona"],
     ],
     ord: [["Blaugrana", "Blått og granatrødt, klubbens farger. Brukes også om alt som har med Barça å gjøre."]] },
-  { tittel: "Lololo Barça", sprak: "", bareLyder: true, bekreftet: true, video: { id: V, start: "4:03" },
+  { tittel: "Lololo Barça", kat: ["heia"], sprak: "", bareLyder: true, bekreftet: true, video: { id: V, start: "4:03" },
     linjer: [
       ["Lo, lo, lo, lo, lo (x4)", "Lo, lo, lo, lo, lo (x4)"],
       ["BARÇA!", "BARÇA!"],
     ] },
-  { tittel: "Messi, dios del Fútbol", sprak: "es", bekreftet: true, video: { id: V, start: "4:18" },
+  { tittel: "Messi, dios del Fútbol", kat: ["spillere"], sprak: "es", bekreftet: true, video: { id: V, start: "4:18" },
     linjer: [
       ["Si intentas compararlo en evidencia quedarás,", "Prøver du å sammenligne ham, dummer du deg ut,"],
       ["Se regatea a todos justo antes de marcar,", "han dribler forbi alle rett før han scorer,"],
@@ -232,14 +237,14 @@ const SANGER = [
       ["Marca un gol…", "scor et mål …"],
     ],
     ord: [["Quedar en evidencia", "Å bli avslørt, å dumme seg ut."], ["Marca un gol (usikker)", "Kan både bety «scor et mål» og «han scorer et mål»."]] },
-  { tittel: "El Messias ya llegó", sprak: "es", bekreftet: true, video: { id: V, start: "4:33" },
+  { tittel: "El Messias ya llegó", kat: ["spillere"], sprak: "es", bekreftet: true, video: { id: V, start: "4:33" },
     linjer: [
       ["Ya llegó,", "Nå er han her,"],
       ["ya llegó,", "nå er han her,"],
       ["El Messias ya llegó", "Messias er kommet"],
     ],
     ord: [["Messias", "Ordspill på Messi. På spansk staves Messias egentlig «Mesías», men med dobbel s blir det Messi sitt navn."]] },
-  { tittel: "Vamos los culés", sprak: "es", bekreftet: true, video: { id: V, start: "4:46" },
+  { tittel: "Vamos los culés", kat: ["heia", "rival"], sprak: "es", bekreftet: true, video: { id: V, start: "4:46" },
     kommentar: "Synges om og om igjen.",
     linjer: [
       ["El perico nos tiene la entrada vetada", "Perico har stengt oss ute"],
@@ -259,7 +264,7 @@ const SANGER = [
       ["Bengalas", "Nødbluss eller bengalske bluss, altså pyro på tribunen."],
       ["Cornellà", "Forstaden der Espanyol har stadion."],
     ] },
-  { tittel: "Adelante Barça", sprak: "es", bekreftet: true, video: { id: V, start: "5:14" },
+  { tittel: "Adelante Barça", kat: ["heia"], sprak: "es", bekreftet: true, video: { id: V, start: "5:14" },
     linjer: [
       ["Adelante Barça", "Fremover, Barça"],
       ["Te sigo a todas partes, yo te quiero", "Jeg følger deg overalt, jeg elsker deg"],
@@ -278,7 +283,7 @@ const SANGER = [
       ["Poner huevos", "Bokstavelig «legge egg», men «huevos» er slang for testikler. Betyr å vise mot og gi alt."],
       ["Dar la vuelta a todo el mundo (usikker)", "Kan bety «reise jorden rundt», altså følge laget overalt, men også «snu hele verden på hodet»."],
     ] },
-  { tittel: "Un Sentiment", sprak: "ca", bekreftet: true, video: { id: V, start: "5:42" },
+  { tittel: "Un Sentiment", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "5:42" },
     linjer: [
       ["Un sentiment,", "En følelse"],
       ["molt dins de mi,", "dypt inni meg,"],
@@ -287,26 +292,26 @@ const SANGER = [
       [],
       ["Lo lo lo lo, lo lo lo lo (x2)", "Lo lo lo lo, lo lo lo lo (x2)"],
     ] },
-  { tittel: "Barcelona alé", sprak: "", bareLyder: true, bekreftet: true, video: { id: V, start: "6:05" },
+  { tittel: "Barcelona alé", kat: ["heia"], sprak: "", bareLyder: true, bekreftet: true, video: { id: V, start: "6:05" },
     linjer: [
       ["Lo, lo, lo, lo, lo, lo, lo, lo", "Lo, lo, lo, lo, lo, lo, lo, lo"],
       ["Barcelona alé, Barcelona alé,", "Barcelona alé, Barcelona alé,"],
       ["Barcelona alé, alé, alé", "Barcelona alé, alé, alé"],
     ],
     ord: [["Alé", "Heiarop, omtrent «kom igjen» eller «heia». Kommer fra fransk «allez»."]] },
-  { tittel: "Ser del Barça és", sprak: "ca", bekreftet: true, video: { id: V, start: "6:17" },
+  { tittel: "Ser del Barça és", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "6:17" },
     linjer: [
       ["O le le, o la la,", "O le le, o la la,"],
       ["ser del Barça és", "å være Barça-fan er"],
       ["el millor que hi ha!", "det beste som finnes!"],
     ] },
-  { tittel: "Oe Barça oe", sprak: "", bekreftet: false, video: { id: V, start: "6:31" },
+  { tittel: "Oe Barça oe", kat: ["heia"], sprak: "", bekreftet: false, video: { id: V, start: "6:31" },
     linjer: [
       ["Oééééé, oéé Barça oé", "Oééééé, oéé Barça oé"],
       ["Oééééé, oéé Barça oé", "Oééééé, oéé Barça oé"],
       ["Oééééé, oéé Barça oé", "Oééééé, oéé Barça oé"],
     ] },
-  { tittel: "Yo soy del Barça", sprak: "ca", bekreftet: true, video: { id: V, start: "6:48" },
+  { tittel: "Jo soc del Barça", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "6:48" },
     linjer: [
       ["Jo soc del Barça!", "Jeg er Barça-fan!"],
       ["Lo lo lo lo lo lo!", "Lo lo lo lo lo lo!"],
@@ -314,7 +319,7 @@ const SANGER = [
       ["Lo lo lo lo lo lo!", "Lo lo lo lo lo lo!"],
     ],
     ord: [["Soc del Barça", "Bokstavelig «jeg er av Barça», altså «jeg hører til Barça»."]] },
-  { tittel: "Vamos culés", sprak: "es", bekreftet: true, video: { id: V, start: "7:19" },
+  { tittel: "Vamos culés", kat: ["heia"], sprak: "es", bekreftet: true, video: { id: V, start: "7:19" },
     linjer: [
       ["¡Vamos culés! Hay que poner más huevos", "Kom igjen, culés! Vi må ha mer baller"],
       ["Porque esta banda tiene que salir primero", "for denne gjengen skal bli nummer én (usikker)"],
@@ -328,37 +333,37 @@ const SANGER = [
       ["Poner huevos", "Slang for å vise mot og gi alt."],
       ["Salir primero (usikker)", "Kan bety «bli nummer én» eller «komme først ut på banen». Jeg har valgt det første."],
     ] },
-  { tittel: "Hi ha una grada que viu per tu", sprak: "ca", bekreftet: true, video: { id: V, start: "7:46" },
+  { tittel: "Hi ha una grada que viu per tu", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "7:46" },
     linjer: [
       ["Hi ha una grada que viu per tu", "Det finnes en tribune som lever for deg"],
       ["que no deixa mai d'animar", "og som aldri slutter å heie"],
       ["Eeeeeooooo Futbol Club Barcelona", "Eeeeeooooo Futbol Club Barcelona"],
     ] },
-  { tittel: "Barça!", sprak: "", bareLyder: true, bekreftet: true, video: { id: V, start: "8:10" },
+  { tittel: "Barça!", kat: ["heia"], sprak: "", bareLyder: true, bekreftet: true, video: { id: V, start: "8:10" },
     linjer: [
       ["Barça!", "Barça!"],
       ["👏 × 3", "3 klapp"],
       ["Barça!", "Barça!"],
     ] },
-  { tittel: "I si tots animem guanyarem", sprak: "ca", bekreftet: true, video: { id: V, start: "8:22" },
+  { tittel: "I si tots animem guanyarem", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "8:22" },
     linjer: [
       ["I si tots animem", "Og hvis alle heier"],
       ["I si tots animem", "Og hvis alle heier"],
       ["I si tots animem", "Og hvis alle heier"],
       ["Guanyarem!", "vinner vi!"],
     ] },
-  { tittel: "Madrid cabrón, saluda al campeón", sprak: "es", bekreftet: true, video: { id: V, start: "8:45" },
+  { tittel: "Madrid cabrón, saluda al campeón", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: V, start: "8:45" },
     linjer: [
       ["Madrid cabrón,", "Madrid, din jævel,"],
       ["saluda al campeón!", "hils på mesteren!"],
     ],
     ord: [["Cabrón", "Grovt skjellsord, omtrent «jævel» eller «drittsekk». Bokstavelig betyr det «geitebukk»."]] },
-  { tittel: "Madridista qui no boti", sprak: "ca", bekreftet: true, video: { id: V, start: "8:58" },
+  { tittel: "Madridista qui no boti", kat: ["rival"], sprak: "ca", bekreftet: true, video: { id: V, start: "8:58" },
     linjer: [
       ["Madridista qui no boti, eh, eh!", "Den som ikke hopper, er madridista! Eh, eh!"],
     ],
     ord: [["Qui no boti", "«Den som ikke hopper». Alle hopper for å vise at de ikke holder med Real Madrid."]] },
-  { tittel: "Odiamos al merengue", sprak: "es", bekreftet: true, video: { id: V, start: "9:08" },
+  { tittel: "Odiamos al merengue", kat: ["heia", "rival"], sprak: "es", bekreftet: true, video: { id: V, start: "9:08" },
     linjer: [
       ["Somos del Barça, del Barça, del Barça,", "Vi er Barça, Barça, Barça,"],
       ["los chicos más valientes, valientes, valientes.", "de modigste gutta, modigste, modigste."],
@@ -366,12 +371,12 @@ const SANGER = [
       ["del Barça hasta la muerte, muerte, muerte", "Barça til døden, døden, døden"],
     ],
     ord: [["Merengue", "«Marengs», kallenavn på Real Madrid og fansen deres, etter de hvite draktene."]] },
-  { tittel: "Madridistas hijos de puta", sprak: "es", bekreftet: true, video: { id: V, start: "9:31" },
+  { tittel: "Madridistas hijos de puta", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: V, start: "9:31" },
     linjer: [
       ["Madridista hijo de puta,", "Madridista, horunge,"],
       ["Madridista hijo de puta.", "Madridista, horunge."],
     ] },
-  { tittel: "Independència, Llibertat", sprak: "ca", bekreftet: true, video: { id: V, start: "9:39" },
+  { tittel: "Independència, Llibertat", kat: ["catalonia"], sprak: "ca", bekreftet: true, video: { id: V, start: "9:39" },
     linjer: [
       ["In-inde-independència!", "Uav-uavh-uavhengighet!"],
       [],
@@ -381,7 +386,7 @@ const SANGER = [
       ["Independència", "Ropet for et selvstendig Catalonia."],
       ["Presos polítics", "Viser til katalanske politikere og aktivister som ble fengslet etter folkeavstemningen om selvstendighet i 2017."],
     ] },
-  { tittel: "Otro partido en Travessera", sprak: "es", bekreftet: true, video: { id: V, start: "9:59" },
+  { tittel: "Otro partido en Travessera", kat: ["heia"], sprak: "es", bekreftet: true, video: { id: V, start: "9:59" },
     linjer: [
       ["Otro partido, en Travessera,", "Enda en kamp i Travessera,"],
       ["no puede ser de otra manera.", "det kan ikke være annerledes."],
@@ -394,7 +399,7 @@ const SANGER = [
       ["Travessera", "Travessera de les Corts, gaten som går langs Camp Nou."],
       ["Gol Nord", "Den nordre kortsidetribunen på Camp Nou."],
     ] },
-  { tittel: "Del Barça som i serem", sprak: "ca", bekreftet: true, video: { id: V, start: "10:20" },
+  { tittel: "Del Barça som i serem", kat: ["heia", "catalonia"], sprak: "ca", bekreftet: true, video: { id: V, start: "10:20" },
     linjer: [
       ["Del Barça som i serem,", "Barça er vi, og Barça skal vi alltid være,"],
       ["Avui també guanyarem,", "i dag vinner vi også,"],
@@ -402,7 +407,7 @@ const SANGER = [
       ["I per Catalunya,", "og for Catalonia,"],
       ["Avui també guanyarem!", "i dag vinner vi også!"],
     ] },
-  { tittel: "Jo soc culé", sprak: "ca", bekreftet: true, video: { id: V, start: "10:38" },
+  { tittel: "Jo soc culé", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "10:38" },
     linjer: [
       ["Jo soc culé, soc de les Corts", "Jeg er culé, jeg er fra Les Corts"],
       ["T'animaré, fins a la mort", "jeg skal heie på deg til jeg dør"],
@@ -417,7 +422,7 @@ const SANGER = [
       ["Et porto dins el meu cor…", "jeg bærer deg i hjertet …"],
     ],
     ord: [["Les Corts", "Bydelen i Barcelona der Camp Nou ligger."], ["Afició", "Supporterne, fanskaren."]] },
-  { tittel: "Y puta Espanyol", sprak: "es ca", bekreftet: true, video: { id: V, start: "11:15" },
+  { tittel: "Y puta Espanyol", kat: ["rival"], sprak: "es ca", bekreftet: true, video: { id: V, start: "11:15" },
     linjer: [
       ["Som-hi Barça campeón", "Kom igjen, Barça, mester"],
       ["Lo lo lo lo lo", "Lo lo lo lo lo"],
@@ -432,12 +437,12 @@ const SANGER = [
       ["Som-hi", "Katalansk for «kom igjen» eller «la oss gå»."],
       ["Puta", "Bokstavelig «hore», her brukt som skjellsord, omtrent «jævla»."],
     ] },
-  { tittel: "Odio al Espanyol", sprak: "es", bekreftet: true, video: { id: V, start: "11:29" },
+  { tittel: "Odio al Espanyol", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: V, start: "11:29" },
     kommentar: "Synges om og om igjen.",
     linjer: [
       ["Odio al Espanyol!", "Jeg hater Espanyol!"],
     ] },
-  { tittel: "Al Gol Nord se sent un crit", sprak: "ca", bekreftet: true, video: { id: V, start: "11:47" },
+  { tittel: "Al Gol Nord se sent un crit", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "11:47" },
     linjer: [
       ["Si el Barça juga al Camp Nou,", "Når Barça spiller på Camp Nou,"],
       ["al Gol Nord se sent un crit,", "høres et rop fra Gol Nord,"],
@@ -447,7 +452,7 @@ const SANGER = [
       ["Guanyarem, guanyarem, guanyarem…", "Vi skal vinne, vi skal vinne, vi skal vinne …"],
     ],
     ord: [["Gol Nord", "Den nordre kortsidetribunen på Camp Nou."]] },
-  { tittel: "Oh Barça campió", sprak: "ca", bekreftet: true, video: { id: V, start: "12:25" },
+  { tittel: "Oh Barça campió", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: V, start: "12:25" },
     linjer: [
       ["Alé alé oh oh (x2)", "Alé alé oh oh (x2)"],
       ["Animem al Gol Sud", "Vi heier fra Gol Sud"],
@@ -458,12 +463,12 @@ const SANGER = [
       ["Gol Sud", "Den søndre kortsidetribunen."],
       ["No et donis per vençut", "Ordrett «ikke gi deg over som slått», altså «ikke gi opp»."],
     ] },
-  { tittel: "I Barça, Barça, Barça", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "I Barça, Barça, Barça", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     linjer: [["I Barça! I Barça!", "Og Barça! Og Barça!"], ["I Barça, Barça, Barça!", "Og Barça, Barça, Barça!"]] },
-  { tittel: "Esto es un chorreo", sprak: "es", bekreftet: true, video: { url: "https://www.dailymotion.com/video/x750p4p", start: "0:07" },
+  { tittel: "Esto es un chorreo", kat: ["heia"], sprak: "es", bekreftet: true, video: { url: "https://www.dailymotion.com/video/x750p4p", start: "0:07" },
     linjer: [["Eo eo eo! Esto es un chorreo!", "Eo eo eo! Dette er en utklassing! (usikker)"]],
     ord: [["Chorreo (usikker)", "Spansk slang. Kan bety en real omgang juling, altså en knusende seier. Den tsjekkiske siden oversetter det som «koreografi»."]] },
-  { tittel: "¿Qué se quema? Madrid!", sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/madrid-2/", lyd: true },
+  { tittel: "¿Qué se quema? Madrid!", kat: ["rival"], sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/madrid-2/", lyd: true },
     linjer: [
       ["¿Qué se quema? Madrid! (x3)", "Hva er det som brenner? Madrid! (x3)"], [],
       ["Madrid se quema, se quema Madrid (x3)", "Madrid brenner, det brenner i Madrid (x3)"],
@@ -471,33 +476,33 @@ const SANGER = [
       ["Madrid se quema, se quema Madrid (x3)", "Madrid brenner, det brenner i Madrid (x3)"],
       ["Madrid se quema, Madrid se quema, se quema Madrid", "Madrid brenner, Madrid brenner, det brenner i Madrid"],
     ] },
-  { tittel: "Figo portugués", sprak: "es", bekreftet: true, video: { url: "https://www.facebook.com/reel/1348315683309764" },
+  { tittel: "Figo portugués", kat: ["rival", "spillere"], sprak: "es", bekreftet: true, video: { url: "https://www.facebook.com/reel/1348315683309764" },
     kommentar: "Ble sunget mot Luís Figo etter at han gikk fra Barça til Real Madrid. I videoen synges den nyere versjonen, «Ese portugués».",
     linjer: [["Figo portugués, hijo puta es!", "Portugiseren Figo er en horunge!"], [], ["Ese portugués, hijo puta es!", "Den portugiseren er en horunge!"]] },
-  { tittel: "Visca el Barça i visca Catalunya", sprak: "ca", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/visca-barca-visca-cataluna/", lyd: true },
+  { tittel: "Visca el Barça i visca Catalunya", kat: ["heia", "catalonia"], sprak: "ca", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/visca-barca-visca-cataluna/", lyd: true },
     linjer: [["Visca el Barça i visca Catalunya! (x2)", "Leve Barça og leve Catalonia! (x2)"]],
     ord: [["Visca", "«Leve», som i «leve kongen»."]] },
-  { tittel: "Que sí, que sí, puta Real Madrid", sprak: "es", bekreftet: true, video: { id: "1OwwDQ-HrnA" },
+  { tittel: "Que sí, que sí, puta Real Madrid", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: "1OwwDQ-HrnA" },
     linjer: [["Que sí, que sí. Puta Real Madrid!", "Å ja, å ja. Jævla Real Madrid!"], ["Puta Real Madrid (x3)", "Jævla Real Madrid (x3)"]] },
-  { tittel: "Sal del banquillo", sprak: "es", bekreftet: true, video: { id: "Pia9X-DnC_A" },
+  { tittel: "Sal del banquillo", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: "Pia9X-DnC_A" },
     kommentar: "Oppsto da Barça slo Real Madrid 5–0 i 2010 og Mourinho ble sittende på benken hele andre omgang.",
     linjer: [["Sal del banquillo!", "Kom deg opp av benken!"], ["Mourinho sal del banquillo! (x2)", "Mourinho, kom deg opp av benken! (x2)"]] },
-  { tittel: "Força Barça, alé alé alé", sprak: "ca", bekreftet: true, video: { id: "Wg43lsIHGUY" },
+  { tittel: "Força Barça, alé alé alé", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: "Wg43lsIHGUY" },
     kommentar: "Melodien er hentet fra «Yellow Submarine» med The Beatles.",
     linjer: [["Força Barça!", "Kom igjen, Barça!"], ["Alé alé alé, alé alé alé, alé alé alé", "Alé alé alé, alé alé alé, alé alé alé"], ["(x2)", "(x2)"]],
     ord: [["Força", "«Kraft», brukt som «kom igjen»."]] },
-  { tittel: "¿Por qué?", sprak: "es", bekreftet: true, video: null,
+  { tittel: "¿Por qué?", kat: ["rival"], sprak: "es", bekreftet: true, video: null,
     kommentar: "Etter Mourinhos kjente pressekonferanse da Barça vant 2–0 på Bernabéu i Champions League-semifinalen.",
     linjer: [["¿Por qué? ¿Por qué? ¿Por qué? (x2)", "Hvorfor? Hvorfor? Hvorfor? (x2)"]] },
-  { tittel: "Mourinho quédate", sprak: "es", bekreftet: true, video: { id: "uykP7qqi6-s" },
+  { tittel: "Mourinho quédate", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: "uykP7qqi6-s" },
     kommentar: "Ironisk, fra en sesong da det gikk dårlig for Real Madrid.",
     linjer: [["Nosotros te queremos, Mourinho quédate. (x2)", "Vi elsker deg, Mourinho, bli her. (x2)"], ["Lo lo lo lo lo lo", "Lo lo lo lo lo lo"], ["Mourinho quédate!", "Mourinho, bli her!"]] },
-  { tittel: "Nos vamos a Berlín", sprak: "es", bekreftet: true, video: null,
+  { tittel: "Nos vamos a Berlín", kat: ["heia"], sprak: "es", bekreftet: true, video: null,
     kommentar: "Fra semifinalen før Champions League-finalen i Berlin. Byen byttes ut med den aktuelle finalebyen.",
     linjer: [["Sí, sí, sí, nos vamos a Berlín!", "Ja, ja, ja, vi skal til Berlin!"]] },
-  { tittel: "És un sentiment que no puc aturar", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "És un sentiment que no puc aturar", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     linjer: [["Jo sóc del Barça", "Jeg er Barça-fan"], ["és un sentiment que no puc aturar", "det er en følelse jeg ikke kan stoppe"], ["oe oe oe (x2)", "oe oe oe (x2)"], ["cada dia t'estimo més", "for hver dag elsker jeg deg mer"]] },
-  { tittel: "I cantem tots ben fort", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "I cantem tots ben fort", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["I cantem tots ben fort, (x2)", "Og la oss alle synge høyt, (x2)"],
       ["i demostrem que aquí estem els culés", "og vise at her er vi, culés"],
@@ -505,35 +510,35 @@ const SANGER = [
       ["que vegin la millor afició del món", "la dem se verdens beste supportere"],
       ["lo lo lo lo lo lo", "lo lo lo lo lo lo"],
     ] },
-  { tittel: "Sí, Barça, sí", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "Sí, Barça, sí", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     linjer: [
       ["Sí, Barça sí", "Ja, Barça, ja"], ["sempre estaràs al meu cor", "du skal alltid være i hjertet mitt"],
       ["per la causa blaugrana", "for den blaugrana saken"], ["et defensaré fins a la mort. Barça!", "skal jeg forsvare deg til døden. Barça!"],
       ["lo, lo, lo, lo… Barça!", "lo, lo, lo, lo… Barça!"], ["le lo, le lo (x2)", "le lo, le lo (x2)"], ["lelo lelo lelo lo lo… Barça!", "lelo lelo lelo lo lo… Barça!"],
     ] },
-  { tittel: "Força Barça, Barça campió", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "Força Barça, Barça campió", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     linjer: [
       ["Força Barça, força Barça", "Kom igjen, Barça, kom igjen, Barça"], ["Barça campió, Barça campió", "Barça, mester, Barça, mester"],
       ["tots units per la causa blaugrana (x2)", "alle samlet for den blaugrana saken (x2)"], ["força Barça, força Barça", "kom igjen, Barça, kom igjen, Barça"],
       ["guanyeu per nosaltres, guanyeu per nosaltres", "vinn for oss, vinn for oss"], ["força Barça aeooo (x2)", "kom igjen, Barça, aeooo (x2)"], ["lo lo lo lo lo lo lo", "lo lo lo lo lo lo lo"],
     ] },
-  { tittel: "Hasta la muerte", sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/until-4/", lyd: true },
+  { tittel: "Hasta la muerte", kat: ["heia"], sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/until-4/", lyd: true },
     linjer: [["Hasta la muerte", "Til døden"], ["El Barcelona hasta la muerte (x2)", "Barcelona til døden (x2)"]] },
-  { tittel: "Vete al teatro", sprak: "es", bekreftet: true, video: { id: "J0Z8MXsAXvI" },
+  { tittel: "Vete al teatro", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: "J0Z8MXsAXvI" },
     linjer: [["Vete al teatro", "Gå på teater"], ["Mourinho vete al teatro", "Mourinho, gå på teater"]],
     ord: [["Teatro (usikker)", "Trolig et stikk om at Mourinho driver med skuespill og drama."]] },
-  { tittel: "Periquito bastardo", sprak: "es", bekreftet: true, video: { id: "mONIQkuzMt0" },
+  { tittel: "Periquito bastardo", kat: ["rival"], sprak: "es", bekreftet: true, video: { id: "mONIQkuzMt0" },
     linjer: [["Periquito bastardo! (x2)", "Jævla papegøye! (x2)"]],
     ord: [["Periquito", "«Liten papegøye», kallenavn på Espanyol og fansen deres."]] },
-  { tittel: "Laporta i Espanyol", sprak: "es ca", bekreftet: true, video: null,
+  { tittel: "Laporta i Espanyol", kat: ["rival", "catalonia"], sprak: "es ca", bekreftet: true, video: null,
     linjer: [["Laporta i Espanyol", "Laporta og Espanyol"], ["la misma mierda son", "er den samme dritten"]],
     ord: [["Laporta", "Joan Laporta, Barças president."], ["Språk", "«i» er katalansk, resten er spansk."]] },
-  { tittel: "Sóc del Barça i sempre ho seré", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Sóc del Barça i sempre ho seré", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Sóc del Barça", "Jeg er Barça-fan"], ["i sempre ho seré", "og det skal jeg alltid være"], ["que orgullós estic de ser culé", "så stolt jeg er av å være culé"],
       ["sóc del Barça", "jeg er Barça-fan"], ["per tu jo lluitaré", "for deg skal jeg kjempe"], ["que orgullós estic de ser culé", "så stolt jeg er av å være culé"], ["lo lo lo lo lo lo lo lo", "lo lo lo lo lo lo lo lo"],
     ] },
-  { tittel: "Yo muchas veces fui preso", sprak: "es ca", bekreftet: true, video: { id: "jTm2snBdV9A" },
+  { tittel: "Yo muchas veces fui preso", kat: ["heia"], sprak: "es ca", bekreftet: true, video: { id: "jTm2snBdV9A" },
     kommentar: "Videoen er fra Boca Juniors-supportere i Argentina. Melodien er den samme, men de synger «Boca» i stedet for «Barça».",
     linjer: [
       ["Yo muchas veces fui preso", "Mange ganger har jeg sittet inne"], ["yo muchas veces lloré por vos", "mange ganger har jeg grått for deg"],
@@ -548,18 +553,18 @@ const SANGER = [
       ["no deixaré d'animar-te", "jeg skal ikke slutte å heie på deg"], ["fins que no et vegi sortir campió", "før jeg ser deg bli mester"],
     ],
     ord: [["Språk", "Første del er på spansk, andre del på katalansk."], ["Vos", "Argentinsk form for «deg». Mange fansanger har melodi og ord fra Argentina."]] },
-  { tittel: "Vosaltres què? Nosaltres som!", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "Vosaltres què? Nosaltres som!", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     linjer: [
       ["Vosaltres què? Nosaltres som! (x2)", "Og dere, da? Vi er! (x2)"], ["nosaltres som, som, som,", "vi er, er, er,"],
       ["nosaltres som el Barcelona", "vi er Barcelona"], ["i aquí estem cantant contents", "og her står vi og synger glade"], ["ben orgullosos de ser culés.", "og stolte av å være culés."],
     ] },
-  { tittel: "Aquí estem els culés", sprak: "ca", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/aqui-estem-els-cules/", lyd: true }, kommentar: PALAU,
+  { tittel: "Aquí estem els culés", kat: ["heia"], sprak: "ca", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/aqui-estem-els-cules/", lyd: true }, kommentar: PALAU,
     linjer: [
       ["Aquí estem els culés (x2)", "Her er vi, culés (x2)"], ["per animar-vos (x2)", "for å heie på dere (x2)"], ["deixeu-vos els collons (x2)", "gi alt dere har (x2)"],
       ["per tots nosaltres (x2)", "for oss alle (x2)"], ["pel nostre Barça (x2)", "for vårt Barça (x2)"], ["i tot això per què (x2)…", "og hvorfor alt dette? (x2) …"],
     ],
     ord: [["Deixeu-vos els collons", "Ordrett «legg igjen ballene», altså «gi alt»."]] },
-  { tittel: "Som la millor afició del món", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Som la millor afició del món", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Som la millor afició del món", "Vi er verdens beste supportere"], ["la gent blaugrana que mai abandona", "blaugrana-folket som aldri gir seg"],
       ["fidels a un crit, tots junts, units", "tro mot ett rop, alle sammen, samlet"], ["cridant ben fort pel nostre Barcelona!", "vi roper høyt for vårt Barcelona!"], [],
@@ -567,21 +572,21 @@ const SANGER = [
       ["i cantem tots, cridant ben fort", "og vi synger alle og roper høyt"], ["força Barça, força campió!", "kom igjen, Barça, kom igjen, mester!"],
       ["alé, alé, alé", "alé, alé, alé"], ["força Barça, força campió!", "kom igjen, Barça, kom igjen, mester!"],
     ] },
-  { tittel: "I Barça t'animarem", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "I Barça t'animarem", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["I Barça t'animarem", "Barça, vi skal heie på deg"], ["i amb el nostre ajut segur que guanyarem", "og med vår hjelp vinner vi helt sikkert"],
       ["demostrem que som els millors", "la oss vise at vi er best"], ["quan s'uneixen jugadors i afició.", "når spillere og supportere står sammen."], [],
       ["Jo ho faré perquè t'estimo", "Jeg gjør det fordi jeg elsker deg"], ["ja sé que no m'entendran", "jeg vet at de ikke forstår meg"],
       ["sóc culé per això t'animo", "jeg er culé, derfor heier jeg på deg"], ["i ningú no ens podrà aturar.", "og ingen skal kunne stoppe oss."],
     ] },
-  { tittel: "Pel Barça sí", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Pel Barça sí", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Pel Barça sí", "For Barça, ja"], ["jo estic aquí", "er jeg her"], ["per això collons no pararé mai d'animar", "derfor, for faen, slutter jeg aldri å heie"],
       ["la Corba Sud", "Corba Sud"], ["Barça veuràs", "Barça, du skal se"], ["com et recolza i et dona forces per guanyar", "hvordan den støtter deg og gir deg krefter til å vinne"],
       ["alé, alé, alé, alé", "alé, alé, alé, alé"],
     ],
     ord: [["Corba Sud", "Tribunen i Palau Blaugrana der supportergruppen Dracs står."]] },
-  { tittel: "Tots els supporters s'uneixen a la Corba", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Tots els supporters s'uneixen a la Corba", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Lo lo lo lo lo lo", "Lo lo lo lo lo lo"], ["Barcelona alé (x2)", "Barcelona alé (x2)"], ["Barcelona alé alé alé", "Barcelona alé alé alé"], [],
       ["Tots els supporters s'uneixen a la Corba", "Alle supporterne samles på Corba"],
@@ -594,71 +599,71 @@ const SANGER = [
       ["te'n duré fins a la glòria", "jeg skal ta deg med helt til topps (usikker)"], ["guanya aquest partit per l'afició.", "vinn denne kampen for supporterne."],
     ],
     ord: [["Senyera", "Det katalanske flagget med gule og røde striper."]] },
-  { tittel: "Sóc culé, sóc un addicte al Barça", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Sóc culé, sóc un addicte al Barça", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Sóc culé", "Jeg er culé"], ["sóc un addicte al Barça", "jeg er avhengig av Barça"], ["sentiment difícil d'amagar", "en følelse som er vanskelig å skjule"],
       ["tu ets l'orgull de la terra catalana", "du er Kataloniens stolthet"], ["els supporters mai et fallaran", "supporterne svikter deg aldri"], ["lo lo lo lo lo lo", "lo lo lo lo lo lo"],
     ] },
-  { tittel: "Barça campió, mai caminaràs sol", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Barça campió, mai caminaràs sol", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Barça campió", "Barça, mester"], ["mai caminaràs sol", "du skal aldri gå alene"], ["els supporters amb tu estaran", "supporterne skal være med deg"],
       ["mai t'abandonaran", "de skal aldri forlate deg"], ["lo lo lo lo lo", "lo lo lo lo lo"],
     ] },
-  { tittel: "Avui m'he llevat", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Avui m'he llevat", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Avui m'he llevat", "I dag sto jeg opp"], ["he vist la senyera penjada al costat", "og så senyeraen henge ved siden av"],
       ["me'n vaig al Blaugrana", "jeg drar til Blaugrana (usikker)"], ["estic obsessionat", "jeg er besatt"],
       ["la grada retrona", "tribunen drønner"], ["és un infern pel rival", "det er et helvete for motstanderen"], ["lo lo lo lo lo lo lo", "lo lo lo lo lo lo lo"],
     ],
     ord: [["Al Blaugrana (usikker)", "Trolig Palau Blaugrana, hallen der sangen synges."]] },
-  { tittel: "Barça, Barça, jo per tu lluitaré", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "Barça, Barça, jo per tu lluitaré", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     linjer: [
       ["Barça, Barça,", "Barça, Barça,"], ["jo per tu lluitaré", "for deg skal jeg kjempe"], ["i tu mai aniràs sol", "og du skal aldri gå alene"], ["tu mai aniràs sol", "du skal aldri gå alene"],
       ["Barça, Barça,", "Barça, Barça,"], ["jo per tu lluitaré", "for deg skal jeg kjempe"], ["i tu mai aniràs sol", "og du skal aldri gå alene"], ["You'll never walk alone!", "Du skal aldri gå alene!"],
     ] },
-  { tittel: "Blau – Grana!", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "Blau – Grana!", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     kommentar: "Halve tribunen roper «Blau!», den andre halvdelen svarer «Grana!».",
     linjer: [["Blau! – Grana! (x2)", "Blå! – Granatrød! (x2)"]] },
-  { tittel: "Força – Barça!", sprak: "ca", bekreftet: true, video: null,
+  { tittel: "Força – Barça!", kat: ["heia"], sprak: "ca", bekreftet: true, video: null,
     kommentar: "Samme prinsipp: halve tribunen roper «Força!», den andre svarer «Barça!».",
     linjer: [["Força! – Barça! (x2)", "Kom igjen! – Barça! (x2)"]] },
-  { tittel: "Oh Barcelona, et porto sempre al meu cor", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Oh Barcelona, et porto sempre al meu cor", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Oh Barcelona", "Å, Barcelona"], ["et porto sempre al meu cor", "jeg bærer deg alltid i hjertet"], ["sempre et segueixo", "jeg følger deg alltid"],
       ["ets molt més que una passió", "du er mye mer enn en lidenskap"], ["sempre animant-te", "jeg heier alltid på deg"], ["jo mai t'abandonaré", "jeg skal aldri forlate deg"],
       ["perquè sóc el més fanàtic", "for jeg er den mest fanatiske"], ["i jo mai et fallaré", "og jeg skal aldri svikte deg"], ["la la la la", "la la la la"],
     ] },
-  { tittel: "Aquest és el Blaugrana", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Aquest és el Blaugrana", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Aquest és el Blaugrana,", "Dette er Blaugrana,"], ["que empeny, que canta,", "som presser på, som synger,"], ["que crida força Barça,", "som roper «kom igjen, Barça»,"],
       ["i Barça, i Barça,", "og Barça, og Barça,"], ["els càntics ja retronen,", "sangene drønner allerede,"], ["retronen, retronen,", "drønner, drønner,"],
       ["és un infern blaugrana,", "det er et blaugrana-helvete,"], ["blaugrana, blaugrana,", "blaugrana, blaugrana,"], ["sortirem campions!", "vi skal bli mestere!"],
     ] },
-  { tittel: "Som-hi culers!", sprak: "ca", bekreftet: true, video: { id: "Af5VNLgdMcY" }, kommentar: PALAU,
+  { tittel: "Som-hi culers!", kat: ["heia"], sprak: "ca", bekreftet: true, video: { id: "Af5VNLgdMcY" }, kommentar: PALAU,
     linjer: [
       ["Som-hi culers!", "Kom igjen, culers!"], ["Cridem ben fort:", "La oss rope høyt:"], ["farem el nostre Barça campió.", "vi skal gjøre vårt Barça til mester."],
       ["T'animarem,", "Vi skal heie på deg"], ["arreu del món,", "over hele verden,"], ["el blau i el grana la nostra passió!", "det blå og det granatrøde er vår lidenskap!"],
     ] },
-  { tittel: "Nosaltres som els Dracs", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Nosaltres som els Dracs", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Nosaltres som els Dracs!", "Vi er Dracs!"], ["els que mai t'abandonaran,", "de som aldri vil forlate deg,"],
       ["Som la veu de la Corba Sud,", "vi er stemmen til Corba Sud,"], ["la que mai et deixa d'animar.", "den som aldri slutter å heie på deg."],
     ],
     ord: [["Dracs", "«Dragene», supportergruppen i Palau Blaugrana."]] },
-  { tittel: "Sempre et venim a animar", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Sempre et venim a animar", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Sempre et venim a animar", "Vi kommer alltid for å heie på deg"], ["l'únic objectiu és la victòria.", "det eneste målet er seier."],
       ["La força dels dos colors,", "Kraften i de to fargene,"], ["blau i grana fins la mort!", "blått og granatrødt til døden!"],
       ["Junts, equip i afició!", "Sammen, lag og supportere!"], ["No tindrem rival que ens pugui vèncer.", "Ingen motstander skal kunne slå oss."],
       ["Si portes aquest escut,", "Hvis du bærer dette emblemet,"], ["mai et donguis per vençut!", "så gi deg aldri!"],
     ] },
-  { tittel: "Més de cent anys d'història", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Més de cent anys d'història", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Barça olé olé, Barça olé olé", "Barça olé olé, Barça olé olé"], ["Més de cent anys d'història,", "Mer enn hundre år med historie,"], ["glòria i passió per tu.", "ære og lidenskap for deg."],
       ["Mai t'abandonarem,", "Vi skal aldri forlate deg,"], ["no et deixarem,", "vi slipper deg aldri,"], ["portem el teu escut", "vi bærer emblemet ditt"], ["gravat dins el nostre cor.", "gravert i hjertet vårt."],
       ["Nosaltres som els Dracs,", "Vi er Dracs,"], ["supporters de la Sud,", "supporterne på Sud,"], ["la veu de la Corba mai ningú podrà aturar.", "stemmen fra Corba kan ingen noensinne stoppe."],
     ] },
-  { tittel: "Orgull i tradició", sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
+  { tittel: "Orgull i tradició", kat: ["heia"], sprak: "ca", bekreftet: true, video: null, kommentar: PALAU,
     linjer: [
       ["Orgull i tradició", "Stolthet og tradisjon"], ["Barça olé olé olé", "Barça olé olé olé"], ["Barça olé olé olé, oh Barça olé olé olé", "Barça olé olé olé, oh Barça olé olé olé"],
       ["Nosaltres cridarem", "Vi skal rope"], ["som del Barça fins la mort.", "vi er Barça til døden."], ["Els supporters del Palau", "Vi supportere i Palau"], ["no abaixem els braços mai!", "gir oss aldri!"], [],
@@ -666,18 +671,18 @@ const SANGER = [
       ["Les banderes a la Corba,", "Flaggene på Corba,"], ["bombos, càntics i passió.", "trommer, sanger og lidenskap."], ["Quan estiguis a la pista", "Når du står på banen,"], ["dona-ho tot per l'afició!", "gi alt for supporterne!"],
     ],
     ord: [["No abaixem els braços", "Ordrett «vi senker aldri armene», altså «vi gir oss aldri»."]] },
-  { tittel: "Van arribar els mals temps", sprak: "ca", bekreftet: true, video: { url: "https://www.youtube.com/shorts/I4PQcFVEvCw" },
+  { tittel: "Van arribar els mals temps", kat: ["heia"], sprak: "ca", bekreftet: true, video: { url: "https://www.youtube.com/shorts/I4PQcFVEvCw" },
     linjer: [
       ["Van arribar els mals temps", "De dårlige tidene kom"], ["I vam seguir aquí!", "og vi ble her!"], ["Això és ser culer", "Det er det å være culer,"], ["Va dir el meu avi!", "sa bestefaren min!"],
       ["Poseu pit i collons", "Vis mot og gi alt"], ["Pel nostre sentiment.", "for følelsen vår."], ["Amor incondicional", "Betingelsesløs kjærlighet"], ["Futbol Club Barcelona", "Futbol Club Barcelona"],
     ],
     ord: [["Posar pit i collons", "Ordrett «sett inn bryst og baller», altså «vis mot og gi alt»."]] },
-  { tittel: "Allà on juguis jo hi seré", sprak: "ca", bekreftet: true, video: { url: "https://www.tiktok.com/@joansole_/video/7638741593905712406" },
+  { tittel: "Allà on juguis jo hi seré", kat: ["heia"], sprak: "ca", bekreftet: true, video: { url: "https://www.tiktok.com/@joansole_/video/7638741593905712406" },
     linjer: [
       ["Barça alé,", "Barça alé,"], ["Barcelona alé,", "Barcelona alé,"], ["Allà on juguis jo hi seré", "Uansett hvor du spiller, er jeg der"],
       ["Quan vagis perdent,", "Når du ligger under,"], ["més fort t'animaré", "skal jeg heie enda høyere"], ["Força Barcelona alé!", "Kom igjen, Barcelona, alé!"],
     ] },
-  { tittel: "Llega la peste", sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/es/football-songs/barcelona-chants/the-ones-from-madrid/", lyd: true },
+  { tittel: "Llega la peste", kat: ["rival"], sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/es/football-songs/barcelona-chants/the-ones-from-madrid/", lyd: true },
     kommentar: "Lydklippet er Atlético Madrid-supporternes versjon av sangen.",
     linjer: [
       ["¡Llega la peste, llega el madridista!", "Pesten kommer, madridistaen kommer!"],
@@ -690,7 +695,7 @@ const SANGER = [
       ["Cuernos", "«Horn». Å ha horn betyr at partneren er utro, altså en fornærmelse."],
       ["Boixos Nois", "Barças gamle ultrasgruppe, som har vært utestengt fra Camp Nou siden tidlig på 2000-tallet."],
     ] },
-  { tittel: "El día que me muera", sprak: "es", bekreftet: true, video: { url: "https://vm.tiktok.com/ZN8HMGvBA/" },
+  { tittel: "El día que me muera", kat: ["heia", "rival"], sprak: "es", bekreftet: true, video: { url: "https://vm.tiktok.com/ZN8HMGvBA/" },
     linjer: [
       ["El día que me muera me van a quemar,", "Den dagen jeg dør, skal de brenne meg,"],
       ["para que mis amigos me puedan soplar.", "så vennene mine kan snorte meg."], [],
@@ -711,7 +716,7 @@ const SANGER = [
       ["Farlopero", "Slang for en som bruker kokain («farlopa»)."],
       ["La sexta (usikker)", "Trolig den sjette Champions League-tittelen."],
     ] },
-  { tittel: "En los bares de copas", sprak: "es", bekreftet: true, video: { url: "https://vm.tiktok.com/ZN8HMHH4n/" },
+  { tittel: "En los bares de copas", kat: ["heia"], sprak: "es", bekreftet: true, video: { url: "https://vm.tiktok.com/ZN8HMHH4n/" },
     linjer: [
       ["En los bares de copas,", "På barene og utestedene"],
       ["y en las casas de putas,", "og på horehusene,"],
@@ -720,7 +725,7 @@ const SANGER = [
       ["lo lo lo lo lo lo lo lo lo", "lo lo lo lo lo lo lo lo lo"],
     ],
     ord: [["Bar de copas", "Bar som mest serverer drinker, åpent til sent på natten."]] },
-  { tittel: "No et puc treure del meu cap", sprak: "ca", bekreftet: true, video: { url: "https://vm.tiktok.com/ZN8HMtptT/" },
+  { tittel: "No et puc treure del meu cap", kat: ["heia"], sprak: "ca", bekreftet: true, video: { url: "https://vm.tiktok.com/ZN8HMtptT/" },
     linjer: [
       ["Barça, no et puc treure del meu cap,", "Barça, jeg får deg ikke ut av hodet,"],
       ["obsessionat,", "besatt,"],
@@ -731,7 +736,7 @@ const SANGER = [
       ["l'escut al pit i cridant fort fins al final", "med emblemet på brystet roper vi høyt helt til slutt"],
       ["Barcelona.", "Barcelona."],
     ] },
-  { tittel: "Anthony Gordon", sprak: "es", bekreftet: true, video: { url: "https://www.facebook.com/reel/1489124332659193" },
+  { tittel: "Anthony Gordon", kat: ["spillere"], sprak: "es", bekreftet: true, video: { url: "https://www.facebook.com/reel/1489124332659193" },
     kommentar: "Videoen viser en annen versjon av sangen, laget for Patri Guijarro.",
     linjer: [
       ["Por la mañana, café,", "Om morgenen kaffe,"],
@@ -739,7 +744,7 @@ const SANGER = [
       ["tráenos la sexta,", "gi oss den sjette,"],
       ["Anthony Gordon!", "Anthony Gordon!"],
     ] },
-  { tittel: "Si alguna vez", sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/sometime/", lyd: true },
+  { tittel: "Si alguna vez", kat: ["rival"], sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/sometime/", lyd: true },
     kommentar: "Rop og svar: én roper hver linje, og resten av tribunen roper den tilbake.",
     linjer: [
       ["Si alguna vez,", "Hvis jeg noen gang,"],
@@ -749,17 +754,17 @@ const SANGER = [
       ["que sea un perico, perico de Sarrià,", "så la det være en perico, en perico fra Sarrià,"],
       ["Barça!", "Barça!"],
     ] },
-  { tittel: "Barça hooligan", sprak: "en", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/hooligan-2/", lyd: true },
+  { tittel: "Barça hooligan", kat: ["heia"], sprak: "en", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/hooligan-2/", lyd: true },
     kommentar: "Synges om og om igjen.",
     linjer: [
       ["Barça hooligan!", "Barça-hooligan!"],
     ] },
-  { tittel: "Boti, boti, boti", sprak: "ca", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/jump-5/", lyd: true },
+  { tittel: "Boti, boti, boti", kat: ["rival"], sprak: "ca", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/jump-5/", lyd: true },
     linjer: [
       ["Boti, boti, boti,", "Hopp, hopp, hopp,"],
       ["madridista qui no boti!", "den som ikke hopper, er madridista!"],
     ] },
-  { tittel: "A por ellos", sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/we-support-you/", lyd: true },
+  { tittel: "A por ellos", kat: ["heia"], sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/we-support-you/", lyd: true },
     linjer: [
       ["A por ellos,", "Gå på dem,"],
       ["oeee,", "oeee,"],
@@ -768,31 +773,31 @@ const SANGER = [
       ["a por ellos,", "gå på dem,"],
       ["oeee, oeee", "oeee, oeee"],
     ] },
-  { tittel: "Inter, vaffanculo", sprak: "it", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/inter/", lyd: true },
+  { tittel: "Inter, vaffanculo", kat: ["rival"], sprak: "it", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/inter/", lyd: true },
     linjer: [
       ["Inter,", "Inter,"],
       ["Inter,", "Inter,"],
       ["vaffanculo!", "dra til helvete!"],
     ] },
-  { tittel: "¿Dónde está? No se ve", sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/where-is-3/", lyd: true },
+  { tittel: "¿Dónde está? No se ve", kat: ["heia"], sprak: "es", bekreftet: true, video: { url: "https://www.fanchants.com/football-songs/barcelona-chants/where-is-3/", lyd: true },
     kommentar: "Synges om og om igjen. Brukes for å stikke til egne supportere når det er stille på tribunen, så de begynner å synge.",
     linjer: [
       ["¿Dónde está?", "Hvor er den?"],
       ["No se ve,", "Man ser den ikke,"],
       ["la afición de los culés…", "culé-fansen …"],
     ] },
-  { tittel: "Árbitro, qué malo eres", sprak: "es", bekreftet: true, video: { id: "kbiz7X60WQY" },
+  { tittel: "Árbitro, qué malo eres", kat: ["dommer"], sprak: "es", bekreftet: true, video: { id: "kbiz7X60WQY" },
     kommentar: "Ropes mot dommeren når fansen er uenig i en avgjørelse. Videoen er fra Barça–Osasuna i 2009.",
     linjer: [
       ["Árbitro, qué malo eres,", "Dommer, så dårlig du er,"],
       ["qué malo eres!", "så dårlig du er!"],
     ] },
-  { tittel: "Joan García es de La Masía", sprak: "es", bekreftet: true, video: { url: "https://www.instagram.com/reels/DYNSXwaja1z/" },
+  { tittel: "Joan García es de La Masía", kat: ["spillere"], sprak: "es", bekreftet: true, video: { url: "https://www.instagram.com/reels/DYNSXwaja1z/" },
     linjer: [
       ["Joan García,", "Joan García"],
       ["es de La Masía!", "er fra La Masia!"],
     ] },
-  { tittel: "Szczęsny fumador", sprak: "es", bekreftet: true, video: { url: "https://www.facebook.com/reel/738027625978978" },
+  { tittel: "Szczęsny fumador", kat: ["spillere"], sprak: "es", bekreftet: true, video: { url: "https://www.facebook.com/reel/738027625978978" },
     linjer: [
       ["Ooooooooooo", "Ooooooooooo"],
       ["Szczęsny fumador,", "Szczęsny røyker,"],
@@ -808,7 +813,10 @@ const url = v => v.url
   ? v.url + (sek(v.start) ? (v.url.includes("?") ? "&" : "?") + "start=" + sek(v.start) : "")
   : "https://youtu.be/" + encodeURIComponent(v.id) + (sek(v.start) ? "?t=" + sek(v.start) : "");
 const SPRAK = { ca: "Katalansk", es: "Spansk", en: "Engelsk", "es ca": "Spansk og katalansk", it: "Italiensk" };
-const state = { lang: "alle", tekst: false, video: false, q: "" };
+const KAT = [["heia", "Heia Barça"], ["rival", "Mot rivalene"], ["spillere", "Spillere"], ["catalonia", "Catalonia og klubben"], ["dommer", "Dommeren"]];
+const KATNAVN = Object.fromEntries(KAT);
+const state = { kat: "alle", lang: "alle", video: false, q: "" };
+document.getElementById("katchips").innerHTML = [["alle", "Alle sanger"], ...KAT].map(([k, n]) => `<button class="chip" data-f="kat" data-v="${k}" aria-pressed="${k === "alle"}">${n}</button>`).join("");
 
 const stripes = document.getElementById("stripes");
 stripes.innerHTML = Array.from({ length: 10 }, (_, i) =>
@@ -827,14 +835,13 @@ function card(s, i) {
     ? `<ol class="lyr">${s.linjer.map(l => l.length ? `<li><span class="o">${esc(l[0])}</span><span class="t">${esc(l[1] || "")}</span></li>` : `<li class="blank"></li>`).join("")}</ol>`
     : (s.utenTekst ? "" : `<p class="pending">Tekst kommer.</p>`);
   const ord = s.ord && s.ord.length ? `<div class="expl">${s.ord.map(o => `<p><b>${esc(o[0])}:</b> ${esc(o[1])}</p>`).join("")}</div>` : "";
-  const sec = s.seksjon ? `<h2 class="sec">${esc(s.seksjon)}</h2><p class="secnote">Sanger fra andre kilder. Video er ikke funnet ennå.</p>` : "";
-  return sec + `<article class="song" id="sang-${n}"><h3><span class="n">${n}</span><span>${esc(s.tittel)}</span></h3>
-<div class="meta">${badge(s)}${vid}</div>${s.kommentar ? `<p class="note">${esc(s.kommentar)}</p>` : ""}${lyr}${VIS_ORD ? ord : ""}
+  return `<article class="song" id="sang-${n}"><h3><span class="n">${n}</span><span>${esc(s.tittel)}</span></h3>
+<div class="meta">${badge(s)}${vid}</div><p class="kats">${(s.kat || []).map(k => esc(KATNAVN[k] || k)).join(" · ")}</p>${s.kommentar ? `<p class="note">${esc(s.kommentar)}</p>` : ""}${lyr}${VIS_ORD ? ord : ""}
 <a class="top" href="#innhold">↑ Til innholdet</a></article>`;
 }
 function match(s) {
   if (state.lang !== "alle" && !s.sprak.split(" ").includes(state.lang)) return false;
-  if (state.tekst && !(s.linjer && s.linjer.length)) return false;
+  if (state.kat !== "alle" && !(s.kat || []).includes(state.kat)) return false;
   if (state.video && s.video) return false;
   if (state.q) {
     const hay = (s.tittel + " " + (s.linjer || []).flat().join(" ") + " " + (s.kommentar || "")).toLowerCase();
@@ -844,18 +851,20 @@ function match(s) {
 }
 function render() {
   const list = SANGER.map((s, i) => [s, i]).filter(([s]) => match(s));
-  document.getElementById("toc").innerHTML = list.map(([s, i]) =>
-    `<li><a href="#sang-${i + 1}"><span class="n">${i + 1}</span><span>${esc(s.tittel)}</span></a></li>`).join("");
+  const item = ([s, i]) => `<li><a href="#sang-${i + 1}"><span class="n">${i + 1}</span><span>${esc(s.tittel)}</span></a></li>`;
+  document.getElementById("toc").innerHTML = KAT.filter(([k]) => state.kat === "alle" || state.kat === k).map(([k, n]) => {
+    const g = list.filter(([s]) => (s.kat || []).includes(k));
+    return g.length ? `<h3 class="tochead">${n} (${g.length})</h3><ol class="toc">${g.map(item).join("")}</ol>` : "";
+  }).join("");
   document.getElementById("songs").innerHTML = list.length ? list.map(([s, i]) => card(s, i)).join("") : `<p class="empty">Ingen sanger passer til søket.</p>`;
-  const medTekst = SANGER.filter(s => s.linjer && s.linjer.length).length;
-  document.getElementById("count").textContent = `Viser ${list.length} av ${SANGER.length} sanger · ${medTekst} har tekst`;
+  document.getElementById("count").textContent = `Viser ${list.length} av ${SANGER.length} sanger`;
 }
 
 document.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
   const f = b.dataset.f;
-  if (f === "lang") {
-    state.lang = b.dataset.v;
-    document.querySelectorAll('.chip[data-f="lang"]').forEach(x => x.setAttribute("aria-pressed", x === b));
+  if (f === "lang" || f === "kat") {
+    state[f] = b.dataset.v;
+    document.querySelectorAll(`.chip[data-f="${f}"]`).forEach(x => x.setAttribute("aria-pressed", x === b));
   } else {
     state[f] = !state[f];
     b.setAttribute("aria-pressed", state[f]);
